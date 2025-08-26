@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Share</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #10b981;
+        --primary-dark: #059669;
+        --light: #f9fafb;
+        --dark: #1f2937;
+        --gray: #6b7280;
+        --border: #e5e7eb;
+        --input-border: #d1d5db;
+        --input-focus: #3b82f6;
+        --danger: #ef4444;
+        --danger-light: #fef2f2;
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f3f4f6;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 1rem;
+        color: var(--dark);
+      }
+      .container {
+        width: 100%;
+        max-width: 560px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+      }
+      .header {
+        background-color: var(--primary);
+        color: white;
+        padding: 1.5rem;
+        text-align: center;
+      }
+      .header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+      }
+      .content {
+        padding: 1.5rem;
+      }
+      .upload-area {
+        border: 2px dashed var(--border);
+        border-radius: 8px;
+        padding: 2rem 1rem;
+        text-align: center;
+        margin-bottom: 1rem;
+        transition: all 0.2s ease;
+        cursor: pointer;
+        position: relative;
+      }
+      .upload-area:hover {
+        border-color: var(--primary);
+        background-color: rgba(16, 185, 129, 0.05);
+      }
+      .upload-icon {
+        margin-bottom: 1rem;
+      }
+      .upload-icon svg {
+        width: 48px;
+        height: 48px;
+        color: var(--primary);
+      }
+      .upload-text h3 {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 0.25rem;
+      }
+      .upload-text p {
+        color: var(--gray);
+        font-size: 0.875rem;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        background: var(--primary);
+        color: white;
+        padding: 0.75rem;
+        border-radius: 6px;
+        border: none;
+        font-weight: 500;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.2s ease;
+        margin-top: 12px;
+      }
+      .btn:hover {
+        background: var(--primary-dark);
+      }
+      .file-input {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .file-list {
+        margin-top: 1rem;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+      .file-item {
+        display: flex;
+        align-items: center;
+        padding: 0.75rem;
+        background: var(--light);
+        border-radius: 6px;
+        margin-bottom: 0.5rem;
+        transition: background-color 0.2s ease;
+        position: relative;
+        group: hover;
+      }
+      .file-item:hover {
+        background-color: #f3f4f6;
+      }
+      .file-icon {
+        margin-right: 0.75rem;
+        color: var(--primary);
+        flex-shrink: 0;
+      }
+      .file-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .file-name {
+        font-weight: 500;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 0.875rem;
+      }
+      .file-size {
+        font-size: 0.75rem;
+        color: var(--gray);
+      }
+      .file-remove {
+        margin-left: 0.5rem;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--gray);
+        padding: 4px;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        flex-shrink: 0;
+      }
+      .file-remove:hover {
+        background-color: var(--danger-light);
+        color: var(--danger);
+        transform: scale(1.1);
+      }
+      .file-remove svg {
+        width: 14px;
+        height: 14px;
+      }
+      .row {
+        display: flex;
+        gap: 12px;
+        margin-top: 12px;
+        align-items: center;
+      }
+      .field {
+        flex: 1;
+      }
+      .label-inline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .errorlist {
+        color: #b91c1c;
+        background: #fee2e2;
+        padding: 10px 12px;
+        border-radius: 8px;
+        margin-bottom: 12px;
+      }
+      .help {
+        font-size: 12px;
+        color: var(--gray);
+        margin-top: 4px;
+      }
+      .toggle-wrap {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 12px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      .toggle {
+        position: relative;
+        width: 44px;
+        height: 26px;
+        display: inline-block;
+      }
+      .toggle input {
+        display: none;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: #e5e7eb;
+        transition: 0.2s;
+        border-radius: 999px;
+      }
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 20px;
+        width: 20px;
+        left: 3px;
+        top: 3px;
+        background: white;
+        transition: 0.2s;
+        border-radius: 999px;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      }
+      input:checked + .slider {
+        background: #10b981;
+      }
+      input:checked + .slider:before {
+        transform: translateX(18px);
+      }
+      .hidden {
+        display: none;
+      }
+
+      /* Enhanced Input Styles */
+      .input-field {
+        width: 100%;
+        padding: 12px 16px;
+        border: 2px solid var(--input-border);
+        border-radius: 8px;
+        font-size: 14px;
+        font-family: "Inter", sans-serif;
+        font-weight: 400;
+        color: var(--dark);
+        background-color: #ffffff;
+        transition: all 0.2s ease;
+        outline: none;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .input-field:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        background-color: #fefefe;
+      }
+
+      .input-field:hover {
+        border-color: var(--primary);
+      }
+
+      .input-field::placeholder {
+        color: #9ca3af;
+        font-weight: 400;
+      }
+
+      /* Password Input with Icon */
+      .password-input-wrapper {
+        position: relative;
+      }
+
+      .password-input-wrapper .input-field {
+        padding-right: 45px;
+      }
+
+      .password-toggle-btn {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--gray);
+        padding: 4px;
+        border-radius: 4px;
+        transition: color 0.2s ease;
+      }
+
+      .password-toggle-btn:hover {
+        color: var(--primary);
+      }
+
+      .password-toggle-btn svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      /* Number Input Styling */
+      .input-field[type="number"] {
+        -moz-appearance: textfield;
+      }
+
+      .input-field[type="number"]::-webkit-outer-spin-button,
+      .input-field[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      /* Input Labels */
+      .input-label {
+        display: block;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: var(--dark);
+        font-size: 14px;
+      }
+
+      /* Error State */
+      .input-field.error {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+      }
+
+      .input-field.error:focus {
+        border-color: #ef4444;
+        box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+      }
+
+      @media (max-width: 480px) {
+        .header {
+          padding: 1.25rem;
+        }
+        .content {
+          padding: 1.25rem;
+        }
+        .upload-area {
+          padding: 1.5rem 1rem;
+        }
+        .row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Secure File Sharing</h1>
+        <p>Upload and share files easily</p>
+      </div>
+      <div class="content">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}{% if form.non_field_errors %}
+          <div class="errorlist">{{ form.non_field_errors }}</div>
+          {% endif %}
+          <div id="clientError" class="errorlist" style="display: none"></div>
+          <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                />
+              </svg>
+            </div>
+            <div class="upload-text">
+              <h3>Drag & drop files here</h3>
+              <p>or click to select files</p>
+            </div>
+            {{ form.files }}
+          </div>
+          <div class="row">
+            <div class="field">
+              <div class="toggle-wrap">
+                <div class="label-inline">
+                  <strong>Password protect</strong>
+                </div>
+                <label class="toggle"
+                  ><input type="checkbox" id="passwordToggle" /><span
+                    class="slider"
+                  ></span
+                ></label>
+              </div>
+              <div id="passwordFields" class="hidden" style="margin-top: 10px">
+                <label
+                  for="{{ form.password.id_for_label }}"
+                  class="input-label"
+                  >Password</label
+                >
+                <div class="password-input-wrapper">
+                  <input
+                    type="password"
+                    name="{{ form.password.name }}"
+                    id="{{ form.password.id_for_label }}"
+                    class="input-field"
+                    placeholder="Enter a secure password"
+                    autocomplete="new-password"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle-btn"
+                    onclick="togglePasswordVisibility()"
+                    aria-label="Toggle password visibility"
+                  >
+                    <svg
+                      id="eyeOpen"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+                      />
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
+                      />
+                    </svg>
+                    <svg
+                      id="eyeClosed"
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      style="display: none"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.878 9.878L8.464 8.464m1.414 1.414l-2.829 2.829m10.607-10.607l-2.829 2.829m0 0L8.464 8.464m5.356 5.356l-2.829 2.829"
+                      />
+                    </svg>
+                  </button>
+                </div>
+                <div class="help">
+                  Users must enter this password to download the files.
+                </div>
+              </div>
+              <input
+                type="hidden"
+                name="password_protect"
+                id="passwordProtectHidden"
+                value=""
+              />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <div class="toggle-wrap">
+                <div class="label-inline"><strong>Limit downloads</strong></div>
+                <label class="toggle"
+                  ><input type="checkbox" id="limitToggle" /><span
+                    class="slider"
+                  ></span
+                ></label>
+              </div>
+              <div id="limitFields" class="hidden" style="margin-top: 10px">
+                <label
+                  for="{{ form.max_downloads.id_for_label }}"
+                  class="input-label"
+                  >Maximum downloads allowed</label
+                >
+                <input
+                  type="number"
+                  name="{{ form.max_downloads.name }}"
+                  id="{{ form.max_downloads.id_for_label }}"
+                  class="input-field"
+                  placeholder="e.g., 10"
+                  min="0"
+                  max="1000"
+                  step="1"
+                />
+                <div class="help">
+                  Set the maximum number of times files can be downloaded.
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn">Upload Files</button>
+          <div class="file-list" id="fileList"></div>
+        </form>
+      </div>
+    </div>
+    <script>
+      const uploadArea = document.getElementById("uploadArea");
+      const fileInput =
+        document.querySelector('input[type="file"][name="files"]') ||
+        document.querySelector('input[type="file"]');
+      const fileList = document.getElementById("fileList");
+      const form = document.querySelector("form");
+      const clientError = document.getElementById("clientError");
+      const ONE_GB = 1024 * 1024 * 1024;
+      let droppedFiles = null;
+      let selectedFiles = []; // Array to track files
+      const passwordToggle = document.getElementById("passwordToggle");
+      const passwordFields = document.getElementById("passwordFields");
+      const passwordProtectHidden = document.getElementById(
+        "passwordProtectHidden"
+      );
+      const limitToggle = document.getElementById("limitToggle");
+      const limitFields = document.getElementById("limitFields");
+      const maxDownloadsInput = document.querySelector(
+        '[name="max_downloads"]'
+      );
+      const passwordInput = document.querySelector('[name="password"]');
+
+      // Password visibility toggle function
+      function togglePasswordVisibility() {
+        const eyeOpen = document.getElementById("eyeOpen");
+        const eyeClosed = document.getElementById("eyeClosed");
+
+        if (passwordInput.type === "password") {
+          passwordInput.type = "text";
+          eyeOpen.style.display = "none";
+          eyeClosed.style.display = "block";
+        } else {
+          passwordInput.type = "password";
+          eyeOpen.style.display = "block";
+          eyeClosed.style.display = "none";
+        }
+      }
+
+      // Function to remove file from list
+      function removeFile(index) {
+        selectedFiles.splice(index, 1); // Remove 1 file in that index
+        updateFileInputAndList();
+        validateAndRender();
+      }
+
+      // Update file input with remaining files
+      function updateFileInputAndList() {
+        if (selectedFiles.length === 0) {
+          if (fileInput) {
+            fileInput.value = "";
+          }
+          droppedFiles = null;
+        } else {
+          // Create new FileList-like object
+          const dt = new DataTransfer(); // this is important because normally you can’t directly set or remove files from the input's files property, but using DataTransfer is a neat workaround
+          selectedFiles.forEach((file) => dt.items.add(file));
+          if (fileInput) {
+            fileInput.files = dt.files;
+          }
+          droppedFiles = dt.files;
+        }
+        updateFileList(selectedFiles);
+      }
+
+      function setHiddenPasswordProtect() {
+        if (!passwordProtectHidden) return;
+        passwordProtectHidden.value =
+          passwordToggle && passwordToggle.checked ? "on" : "";
+      }
+
+      function syncPasswordUI() {
+        // Show or hide password fields based on toggle
+        if (!passwordFields) return;
+        if (passwordToggle && passwordToggle.checked) {
+          passwordFields.classList.remove("hidden");
+        } else {
+          passwordFields.classList.add("hidden");
+          // Clear password when hiding
+          if (passwordInput) passwordInput.value = "";
+        }
+      }
+
+      function syncLimitUI() {
+        // Show or hide limit fields based on toggle
+        if (!limitFields) return;
+        if (limitToggle && limitToggle.checked) {
+          limitFields.classList.remove("hidden");
+          if (
+            maxDownloadsInput &&
+            (!maxDownloadsInput.value || Number(maxDownloadsInput.value) < 1)
+          ) {
+            maxDownloadsInput.value = 1;
+          }
+        } else {
+          limitFields.classList.add("hidden");
+          if (maxDownloadsInput) {
+            maxDownloadsInput.value = 0;
+          }
+        }
+      }
+
+      passwordToggle &&
+        passwordToggle.addEventListener("change", () => {
+          // Toggle password fields
+          syncPasswordUI();
+          setHiddenPasswordProtect();
+        });
+      limitToggle && limitToggle.addEventListener("change", syncLimitUI); // Toggle limit fields
+
+      // Input validation and styling
+      if (passwordInput) {
+        passwordInput.addEventListener("input", function () {
+          if (this.value.length > 0 && this.value.length < 4) {
+            this.classList.add("error");
+          } else {
+            this.classList.remove("error");
+          }
+        });
+      }
+
+      if (maxDownloadsInput) {
+        maxDownloadsInput.addEventListener("input", function () {
+          const value = parseInt(this.value);
+          if (this.value && (isNaN(value) || value < 1 || value > 1000)) {
+            this.classList.add("error");
+          } else {
+            this.classList.remove("error");
+          }
+        });
+      }
+
+      syncPasswordUI();
+      setHiddenPasswordProtect();
+      syncLimitUI();
+
+      if (uploadArea) {
+        uploadArea.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          uploadArea.style.borderColor = "#10B981";
+          uploadArea.style.backgroundColor = "rgba(16, 185, 129, 0.05)";
+        });
+        uploadArea.addEventListener("dragleave", () => {
+          uploadArea.style.borderColor = "#E5E7EB";
+          uploadArea.style.backgroundColor = "transparent";
+        });
+        uploadArea.addEventListener("drop", (e) => {
+          e.preventDefault();
+          uploadArea.style.borderColor = "#E5E7EB";
+          uploadArea.style.backgroundColor = "transparent";
+          const newFiles = Array.from(e.dataTransfer.files);
+          selectedFiles = [...selectedFiles, ...newFiles];
+          updateFileInputAndList();
+          validateAndRender();
+        });
+      }
+
+      fileInput &&
+        fileInput.addEventListener("change", () => {
+          if (fileInput.files) {
+            const newFiles = Array.from(fileInput.files);
+            selectedFiles = [...selectedFiles, ...newFiles];
+            updateFileInputAndList();
+          }
+          validateAndRender();
+        });
+
+      form.addEventListener("submit", (e) => {
+        const ok = validateFiles(selectedFiles);
+        if (!ok) {
+          e.preventDefault();
+          e.stopPropagation();
+        } else {
+          setHiddenPasswordProtect();
+          if (limitToggle && !limitToggle.checked && maxDownloadsInput) {
+            maxDownloadsInput.value = 0;
+          }
+        }
+      });
+
+      function getCurrentFiles() {
+        return selectedFiles;
+      }
+
+      function validateAndRender() {
+        const files = getCurrentFiles();
+        const ok = validateFiles(files);
+        return ok;
+      }
+
+      function showError(msg) {
+        if (!clientError) return;
+        clientError.textContent = msg;
+        clientError.style.display = "block";
+      }
+
+      function clearError() {
+        if (!clientError) return;
+        clientError.textContent = "";
+        clientError.style.display = "none";
+      }
+
+      function validateFiles(files) {
+        // Validate files before submission
+        clearError();
+        if (!files || files.length === 0) return true;
+        for (const f of files) {
+          if (f.size > ONE_GB) {
+            showError(`File "${f.name}" exceeds 1GB limit.`);
+            return false;
+          }
+        }
+        let total = 0;
+        for (const f of files) total += f.size;
+        if (total > ONE_GB) {
+          showError("Total upload size exceeds 1GB limit.");
+          return false;
+        }
+        return true;
+      }
+
+      function updateFileList(files) {
+        if (!fileList) return;
+        fileList.innerHTML = "";
+        if (!files || files.length === 0) return;
+        files.forEach((file, index) => {
+          const fileItem = document.createElement("div");
+          fileItem.className = "file-item";
+          fileItem.innerHTML = `
+            <div class="file-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                <polyline points="13 2 13 9 20 9"></polyline>
+              </svg>
+            </div>
+            <div class="file-info">
+              <div class="file-name">${file.name}</div>
+              <div class="file-size">${formatFileSize(file.size)}</div>
+            </div>
+            <button type="button" class="file-remove" onclick="removeFile(${index})" title="Remove file">
+              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          `;
+          fileList.appendChild(fileItem); // Append the file item to the list
+        });
+      }
+
+      function formatFileSize(bytes) {
+        // Format bytes to a human-readable string
+        if (bytes === 0) return "0 Bytes";
+        const k = 1024;
+        const sizes = ["Bytes", "KB", "MB", "GB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + " " + sizes[i]; // Convert bytes to KB, MB, GB, etc.
+      }
+    </script>
+  </body>
+</html>

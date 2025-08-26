@@ -1,0 +1,8 @@
+before run download ngrok and in c drive make folder ngrok and enter that exe file that in zip
+after go ngrok site make authanticate token and copy in command prompt run 'ngrok config add-authtoken <your-real-token>'
+
+and then run this :
+
+C:\ngrok\ngrok.exe http 8000
+python manage.py runserver 0.0.0.0:8000
+
